@@ -55,21 +55,28 @@ if(mysqli_num_rows($check)>0){
     exit();
 }
 
-// Count Registered Students
-$countQuery = mysqli_query($conn,"
-SELECT COUNT(*) AS total
-FROM registrations
-WHERE event_id='$event_id'
-AND status='Registered'
+ // Count active registrations
+$countQuery = mysqli_query($conn, "
+    SELECT COUNT(*) AS total
+    FROM registrations
+    WHERE event_id = $event_id
+      AND status IN ('Registered', 'Confirmed')
 ");
+
+if (!$countQuery) {
+    die("Registration count failed: " . mysqli_error($conn));
+}
 
 $count = mysqli_fetch_assoc($countQuery);
 
-// Check Maximum Participants
-if($count['total'] >= $event['max_participants']){
+// Check maximum participants
+$maxParticipants = (int) $event['max_participants'];
+$totalRegistrations = (int) $count['total'];
+
+if ($maxParticipants > 0 && $totalRegistrations >= $maxParticipants) {
     echo "<script>
-    alert('Registration Full.');
-    window.location='event_details.php?id=$event_id';
+        alert('Registration Full.');
+        window.location='event_details.php?id=$event_id';
     </script>";
     exit();
 }

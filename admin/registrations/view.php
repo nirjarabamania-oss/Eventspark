@@ -5,11 +5,14 @@ include("../../config/database.php");
 
 $query = "SELECT
             r.registration_id,
+            r.student_id,
+            r.event_id,
             r.registration_date,
             r.status,
 
             s.full_name AS student_name,
             s.email AS student_email,
+            s.phone AS student_phone,
 
             student_college.college_name AS student_college,
 
@@ -19,16 +22,16 @@ $query = "SELECT
 
           FROM registrations r
 
-          INNER JOIN students s
+          LEFT JOIN students s
             ON r.student_id = s.student_id
 
-          INNER JOIN colleges student_college
+          LEFT JOIN colleges student_college
             ON s.college_id = student_college.college_id
 
-          INNER JOIN events e
+          LEFT JOIN events e
             ON r.event_id = e.event_id
 
-          INNER JOIN colleges event_college
+          LEFT JOIN colleges event_college
             ON e.college_id = event_college.college_id
 
           ORDER BY r.registration_id DESC";
@@ -53,20 +56,46 @@ if (!$result) {
 
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+        rel="stylesheet">
 
     <link rel="stylesheet" href="../../assets/css/style.css">
+
+    <style>
+        body {
+            background-color: #f5f6fa;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .registration-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .table th {
+            white-space: nowrap;
+        }
+    </style>
 
 </head>
 
 <body>
 
-<div class="container-fluid mt-4">
+<div class="container-fluid mt-4 px-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="page-header d-flex justify-content-between
+                align-items-center flex-wrap gap-3">
 
-        <h2>Event Registrations</h2>
+        <div>
+            <h2>Event Registrations</h2>
+            <p class="text-muted mb-0">
+                View all student registrations across EventSpark.
+            </p>
+        </div>
 
         <a href="../dashboard.php" class="btn btn-dark">
             Back to Dashboard
@@ -74,115 +103,155 @@ if (!$result) {
 
     </div>
 
-    <?php if (mysqli_num_rows($result) > 0) { ?>
+    <div class="registration-card">
 
-        <div class="table-responsive">
+        <?php if (mysqli_num_rows($result) > 0) { ?>
 
-            <table class="table table-bordered table-striped table-hover align-middle">
+            <div class="table-responsive">
 
-                <thead class="table-dark">
+                <table class="table table-bordered table-striped
+                              table-hover align-middle">
 
-                    <tr>
+                    <thead class="table-dark">
 
-                        <th>Registration ID</th>
-                        <th>Student Name</th>
-                        <th>Student Email</th>
-                        <th>Student College</th>
-                        <th>Event</th>
-                        <th>Event College</th>
-                        <th>Registration Date</th>
-                        <th>Status</th>
+                        <tr>
+                            <th>Registration ID</th>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Email</th>
+                            <th>Phone Number</th>
+                            <th>Student College</th>
+                            <th>Event</th>
+                            <th>Event College</th>
+                            <th>Registration Date</th>
+                            <th>Status</th>
+                        </tr>
 
-                    </tr>
+                    </thead>
 
-                </thead>
+                    <tbody>
 
-                <tbody>
+                    <?php while ($registration = mysqli_fetch_assoc($result)) { ?>
 
-                <?php while ($registration = mysqli_fetch_assoc($result)) { ?>
+                        <tr>
 
-                    <tr>
+                            <td>
+                                <?php
+                                echo (int) $registration['registration_id'];
+                                ?>
+                            </td>
 
-                        <td>
-                            <?php echo $registration['registration_id']; ?>
-                        </td>
+                            <td>
+                                <?php
+                                echo htmlspecialchars(
+                                    (string) ($registration['student_id'] ?? 'N/A')
+                                );
+                                ?>
+                            </td>
 
-                        <td>
-                            <?php
-                            echo htmlspecialchars(
-                                $registration['student_name']
-                            );
-                            ?>
-                        </td>
+                            <td>
+                                <?php
+                                echo htmlspecialchars(
+                                    $registration['student_name'] ?? 'N/A'
+                                );
+                                ?>
+                            </td>
 
-                        <td>
-                            <?php
-                            echo htmlspecialchars(
-                                $registration['student_email']
-                            );
-                            ?>
-                        </td>
+                            <td>
+                                <?php
+                                echo htmlspecialchars(
+                                    $registration['student_email'] ?? 'N/A'
+                                );
+                                ?>
+                            </td>
 
-                        <td>
-                            <?php
-                            echo htmlspecialchars(
-                                $registration['student_college']
-                            );
-                            ?>
-                        </td>
+                            <td>
+                                <?php
+                                echo htmlspecialchars(
+                                    $registration['student_phone'] ?? 'N/A'
+                                );
+                                ?>
+                            </td>
 
-                        <td>
-                            <?php
-                            echo htmlspecialchars(
-                                $registration['event_title']
-                            );
-                            ?>
-                        </td>
+                            <td>
+                                <?php
+                                echo htmlspecialchars(
+                                    $registration['student_college'] ?? 'N/A'
+                                );
+                                ?>
+                            </td>
 
-                        <td>
-                            <?php
-                            echo htmlspecialchars(
-                                $registration['event_college']
-                            );
-                            ?>
-                        </td>
+                            <td>
+                                <?php
+                                echo htmlspecialchars(
+                                    $registration['event_title'] ?? 'N/A'
+                                );
+                                ?>
+                            </td>
 
-                        <td>
-                            <?php
-                            echo htmlspecialchars(
-                                $registration['registration_date']
-                            );
-                            ?>
-                        </td>
+                            <td>
+                                <?php
+                                echo htmlspecialchars(
+                                    $registration['event_college'] ?? 'N/A'
+                                );
+                                ?>
+                            </td>
 
-                        <td>
-                            <?php
-                            echo htmlspecialchars(
-                                $registration['status']
-                            );
-                            ?>
-                        </td>
+                            <td>
+                                <?php
+                                if (!empty($registration['registration_date'])) {
+                                    echo htmlspecialchars(
+                                        date(
+                                            'd M Y, h:i A',
+                                            strtotime($registration['registration_date'])
+                                        )
+                                    );
+                                } else {
+                                    echo 'N/A';
+                                }
+                                ?>
+                            </td>
 
-                    </tr>
+                            <td>
+                                <?php
+                                $status = $registration['status'] ?? 'Unknown';
 
-                <?php } ?>
+                                if ($status === 'Registered') {
+                                    echo '<span class="badge bg-success">Registered</span>';
+                                } else {
+                                    echo '<span class="badge bg-secondary">'
+                                        . htmlspecialchars($status)
+                                        . '</span>';
+                                }
+                                ?>
+                            </td>
 
-                </tbody>
+                        </tr>
 
-            </table>
+                    <?php } ?>
 
-        </div>
+                    </tbody>
 
-    <?php } else { ?>
+                </table>
 
-        <div class="alert alert-info">
-            No registrations found.
-        </div>
+            </div>
 
-    <?php } ?>
+        <?php } else { ?>
+
+            <div class="alert alert-info mb-0">
+                No registrations found. No rows were returned from the
+                registrations table in the connected database.
+            </div>
+
+        <?php } ?>
+
+    </div>
 
 </div>
 
 </body>
-
 </html>
+
+<?php
+mysqli_free_result($result);
+?>

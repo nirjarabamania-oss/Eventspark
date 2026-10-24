@@ -107,7 +107,7 @@ if (isset($_POST['add_event'])) {
 
     mysqli_stmt_bind_param(
         $stmt,
-        "iisssssssiids",
+        "iissssssssids",
         $college_id,
         $category_id,
         $event_title,

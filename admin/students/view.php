@@ -55,34 +55,42 @@ $fields = mysqli_fetch_fields($result);
 
         <div class="table-responsive">
 
-            <table class="table table-bordered table-striped table-hover align-middle">
+            
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Student ID</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Phone Number</th>
+            <th>Course</th>
+            <th>Year</th>
+            <th>Created At</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
 
-                <thead class="table-dark">
-
-                    <tr>
-
-                        <?php foreach ($fields as $field) { ?>
-
-                            <?php
-                            // Do not display password
-                            if (strtolower($field->name) == 'password') {
-                                continue;
-                            }
-                            ?>
-
-                            <th>
-                                <?php echo htmlspecialchars($field->name); ?>
-                            </th>
-
-                        <?php } ?>
-
-                        <th>Actions</th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
+    <tbody>
+        <?php while ($row = mysqli_fetch_assoc($result)) { ?>
+            <tr>
+                <td><?= htmlspecialchars($row['student_id'] ?? '') ?></td>
+                <td><?= htmlspecialchars($row['full_name'] ?? '') ?></td>
+                <td><?= htmlspecialchars($row['email'] ?? '') ?></td>
+                <td><?= htmlspecialchars($row['phone'] ?? '') ?></td>
+                <td><?= htmlspecialchars($row['course'] ?? '') ?></td>
+                <td><?= htmlspecialchars($row['year'] ?? '') ?></td>
+                <td><?= htmlspecialchars($row['created_at'] ?? '') ?></td>
+                <td>
+                    <a href="delete.php?id=<?= (int)$row['student_id'] ?>"
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('Are you sure you want to delete this student?');">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+        <?php } ?>
+    </tbody>
+</table>
 
                 <?php while ($student = mysqli_fetch_assoc($result)) { ?>
 

@@ -107,7 +107,7 @@ Discover academic events from colleges across India.
 
 <input
 type="text"
-name="fullname"
+name="full_name"
 class="form-control"
 required>
 
@@ -129,10 +129,13 @@ required>
 
 <label>Mobile Number</label>
 
-<input
-type="text"
-name="mobile"
+ <input
+type="tel"
+name="phone"
 class="form-control"
+pattern="[0-9]{10}"
+maxlength="10"
+minlength="10"
 required>
 
 </div>
